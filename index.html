@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个股深度研究 - ST洲际（600759）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+:root {
+  --bg: #1a1d24; --card-bg: #21252b; --border: #2c313a;
+  --text: #e0e0e0; --text-secondary: #9ca3af; --text-light: #6b7280;
+  --red: #ef4444; --green: #10b981; --blue: #3b82f6;
+  --gold: #f59e0b; --purple: #8b5cf6;
+  --danger: #FF2442; --warn: #f59e0b;
+}
+[data-theme="light"] {
+  --bg: #f8f9fa; --card-bg: #ffffff; --border: #e5e7eb;
+  --text: #1f2937; --text-secondary: #4b5563; --text-light: #9ca3af;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC','Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; transition: background .3s, color .3s; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+.header h1 { font-size: 20px; }
+.header-right { display: flex; gap: 12px; align-items: center; }
+.theme-btn { background: var(--card-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.theme-btn:hover { border-color: var(--danger); }
+.date-badge { font-size: 12px; color: var(--text-light); }
+
+.hero-card { background: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #b91c1c 100%); border-radius: 16px; padding: 28px; margin: 20px 0; color: #fff; box-shadow: 0 8px 32px rgba(220,38,38,.4); }
+.hero-grid { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; }
+.hero-price { font-size: 48px; font-weight: 800; letter-spacing: -2px; }
+.hero-change { font-size: 18px; opacity: .9; margin-top: 4px; }
+.hero-subtitle { font-size: 13px; opacity: .7; }
+.hero-meta { display: flex; gap: 20px; }
+.hero-meta-item { text-align: center; }
+.hero-meta-item span { display: block; font-size: 12px; opacity: .7; }
+.hero-meta-item strong { font-size: 18px; font-weight: 700; }
+.hero-rating { background: rgba(255,255,255,.15); border-radius: 12px; padding: 16px 24px; text-align: center; backdrop-filter: blur(10px); }
+.hero-rating .stars { font-size: 32px; }
+.hero-rating .label { font-size: 12px; opacity: .8; margin-top: 4px; }
+
+.alert-card { background: var(--card-bg); border-radius: 12px; padding: 20px 24px; margin: 20px 0; border: 2px solid var(--danger); border-left: 6px solid var(--danger); }
+.alert-card h3 { font-size: 16px; margin-bottom: 8px; color: var(--danger); display: flex; align-items: center; gap: 8px; }
+.alert-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+
+.conclusion-card { background: var(--card-bg); border-radius: 12px; padding: 20px 24px; margin: 20px 0; border: 1px solid var(--border); border-left: 4px solid var(--warn); }
+.conclusion-card h3 { font-size: 16px; margin-bottom: 8px; color: var(--warn); }
+.conclusion-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+
+.card { background: var(--card-bg); border-radius: 12px; padding: 24px; margin: 20px 0; border: 1px solid var(--border); }
+.card h2 { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card h3 { font-size: 15px; margin-bottom: 12px; color: var(--text-secondary); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+
+.stat-mini { background: var(--bg); border-radius: 8px; padding: 14px; text-align: center; }
+.stat-mini .value { font-size: 22px; font-weight: 700; }
+.stat-mini .label { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+.stat-mini .sub { font-size: 11px; margin-top: 2px; }
+
+.score-bar { margin-bottom: 14px; }
+.score-bar .name { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.score-bar .name .right { color: var(--text-light); }
+.score-bar .track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.score-bar .fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--text-light); font-weight: 600; font-size: 12px; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: rgba(220,38,38,.04); }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tag-danger { background: rgba(220,38,38,.15); color: var(--danger); }
+.tag-warn { background: rgba(245,158,11,.15); color: var(--warn); }
+.tag-green { background: rgba(16,185,129,.15); color: var(--green); }
+
+.risk-list { display: flex; flex-direction: column; gap: 12px; }
+.risk-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--bg); border-radius: 8px; }
+.risk-item.high { border-left: 3px solid var(--danger); }
+.risk-item.mid { border-left: 3px solid var(--warn); }
+.risk-level { font-size: 20px; flex-shrink: 0; }
+.risk-content strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.risk-content span { font-size: 12px; color: var(--text-light); }
+
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.timeline-item { position: relative; margin-bottom: 16px; padding-left: 12px; }
+.timeline-item::before { content: ''; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+.timeline-item.good::before { background: var(--green); }
+.timeline-date { font-size: 11px; color: var(--text-light); }
+.timeline-text { font-size: 13px; margin-top: 2px; }
+
+.chart { width: 100%; height: 400px; }
+
+.news-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.news-item:last-child { border-bottom: none; }
+.news-date { font-size: 11px; color: var(--text-light); }
+.news-title { font-size: 13px; margin-top: 2px; font-weight: 500; }
+
+.nav-dots { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-light); cursor: pointer; transition: all .2s; }
+.nav-dot:hover,.nav-dot.active { background: var(--danger); transform: scale(1.3); }
+
+.disclaimer { text-align: center; padding: 20px; color: var(--text-light); font-size: 12px; border-top: 1px solid var(--border); margin-top: 20px; }
+
+@media (max-width: 768px) {
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .hero-meta { justify-content: center; }
+  .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="header">
+  <h1>⚠️ ST洲际 600759</h1>
+  <div class="header-right">
+    <span class="date-badge">2026-05-31 · 深度风险分析</span>
+    <button class="theme-btn" onclick="toggleTheme()">主题切换</button>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="hero-card" id="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-subtitle">600759.SH · 油气开采 · ST风险警示</div>
+      <div class="hero-price">¥2.76</div>
+      <div class="hero-change">PE 79x | 2025年净利暴跌70% | ⚠️ 控股股东被申请破产</div>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span>总市值</span><strong>114.5亿</strong></div>
+      <div class="hero-meta-item"><span>PB</span><strong>1.26x</strong></div>
+      <div class="hero-meta-item"><span>ROE</span><strong>1.67%</strong></div>
+      <div class="hero-meta-item"><span>资产负债率</span><strong>29.2%</strong></div>
+    </div>
+    <div class="hero-rating">
+      <div class="stars">⭐⭐</div>
+      <div class="label">综合评分 41/100</div>
+    </div>
+  </div>
+</div>
+
+<div class="alert-card" id="alert">
+  <h3>🔴 重大风险警示</h3>
+  <p>
+    <strong>多重致命风险叠加：</strong>①控股股东广西正和被申请<strong>破产清算</strong>；②2025年报被出具<strong>保留意见审计报告</strong>；③连续12个交易日<strong>一字跌停</strong>后出现地天板投机；④海南证监局<strong>责令改正</strong>。在以上根本性问题解决前，该股处于<strong>极端高风险状态</strong>，强烈建议规避。
+  </p>
+</div>
+
+<div class="conclusion-card" id="conclusion">
+  <h3>⚡ 核心结论</h3>
+  <p>
+    <strong>规避 ⭐⭐</strong> — ST洲际（洲际油气）当前处于多重风险叠加状态。虽然2026Q1出现收入+26%、利润+160%的拐点信号，且公司毛利率高达55-65%（优于同行），但在控股股东破产、审计非标、业绩暴跌（2025年扣非-72%）三大致命问题解决之前，<strong>风险远大于机会</strong>。仅适合风险承受能力极强的投机者关注破产重组进展。
+  </p>
+</div>
+
+<div class="card" id="financeChart">
+  <h2>📊 营收与利润趋势</h2>
+  <div class="chart" id="financeChartEl"></div>
+</div>
+
+<div class="card" id="summary">
+  <h2>📋 公司概览</h2>
+  <div class="grid-2">
+    <div>
+      <table>
+        <tr><th>项目</th><th>内容</th></tr>
+        <tr><td>股票代码</td><td>600759.SH</td></tr>
+        <tr><td>股票简称</td><td><span class="tag tag-danger">ST洲际</span></td></tr>
+        <tr><td>行业分类</td><td>油气开采Ⅱ</td></tr>
+        <tr><td>上市时间</td><td>1996-10-08</td></tr>
+        <tr><td>主营业务</td><td>国际油气勘探开发</td></tr>
+        <tr><td>资产分布</td><td>哈萨克斯坦、伊拉克、阿尔巴尼亚</td></tr>
+        <tr><td>法定代表人</td><td>陈焕龙</td></tr>
+        <tr><td>审计意见(2025)</td><td><span class="tag tag-danger">保留意见 ⚠️</span></td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>指标</th><th>数值</th><th>评价</th></tr>
+        <tr><td>总市值</td><td>114.5亿</td><td>中小市值</td></tr>
+        <tr><td>PE(TTM)</td><td>~79x</td><td class="tag tag-danger">极高</td></tr>
+        <tr><td>PB</td><td>1.26x</td><td>略高于净资产</td></tr>
+        <tr><td>每股净资产</td><td>¥2.19</td><td>-</td></tr>
+        <tr><td>2025年毛利率</td><td>54.78%</td><td class="tag tag-green">较高</td></tr>
+        <tr><td>2025年净利率</td><td>8.88%</td><td class="tag tag-warn">偏低</td></tr>
+        <tr><td>资产负债率</td><td>29.21%</td><td class="tag tag-green">健康</td></tr>
+        <tr><td>ST状态</td><td>其他风险警示</td><td class="tag tag-danger">2022.4起</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="financial">
+  <h2>💰 关键财务数据</h2>
+  <div class="grid-4">
+    <div class="stat-mini"><div class="value" style="color:var(--danger)">21.05亿</div><div class="label">2025年营收</div><div class="sub" style="color:var(--danger)">同比 -17.39%</div></div>
+    <div class="stat-mini"><div class="value" style="color:var(--danger)">1.44亿</div><div class="label">2025年净利润</div><div class="sub" style="color:var(--danger)">同比 -70.41%</div></div>
+    <div class="stat-mini"><div class="value" style="color:var(--green)">6.90亿</div><div class="label">2026Q1营收</div><div class="sub" style="color:var(--green)">同比 +26.14%</div></div>
+    <div class="stat-mini"><div class="value" style="color:var(--green)">1.11亿</div><div class="label">2026Q1净利润</div><div class="sub" style="color:var(--green)">同比 +160.38%</div></div>
+  </div>
+  <br>
+  <table>
+    <tr><th>指标</th><th>2023年</th><th>2024年</th><th>2025年</th><th>2026Q1</th></tr>
+    <tr><td>营业总收入(亿)</td><td>27.26</td><td>25.48</td><td>21.05</td><td>6.90</td></tr>
+    <tr><td>收入增速</td><td class="tag tag-danger">-3.87%</td><td class="tag tag-danger">-6.56%</td><td class="tag tag-danger">-17.39%</td><td class="tag tag-green">+26.14%</td></tr>
+    <tr><td>净利润(亿)</td><td>12.70*</td><td>4.88</td><td>1.44</td><td>1.11</td></tr>
+    <tr><td>扣非净利润(亿)</td><td>2.19</td><td>3.11</td><td>0.86</td><td>1.12</td></tr>
+    <tr><td>毛利率</td><td>61.79%</td><td>56.18%</td><td>54.78%</td><td>64.84%</td></tr>
+    <tr><td>净利率</td><td>47.05%*</td><td>20.44%</td><td>8.88%</td><td>18.42%</td></tr>
+    <tr><td>ROE</td><td>28.59%*</td><td>5.94%</td><td>1.66%</td><td>1.25%</td></tr>
+    <tr><td>EPS</td><td>0.3502</td><td>0.1235</td><td>0.0365</td><td>0.0272</td></tr>
+    <tr><td>每股净资产</td><td>1.92</td><td>2.08</td><td>2.09</td><td>2.19</td></tr>
+    <tr><td>资产负债率</td><td>37.17%</td><td>27.81%</td><td>29.61%</td><td>29.21%</td></tr>
+  </table>
+  <p style="font-size:11px;color:var(--text-light);margin-top:8px;">*2023年净利润含大额非经常性损益</p>
+</div>
+
+<div class="card" id="score">
+  <h2>📊 5维度质量评分（41/100）</h2>
+  <div class="score-bar">
+    <div class="name"><span>基本面质量</span><span class="right">10/30</span></div>
+    <div class="track"><div class="fill" style="width:33%;background:var(--danger)"></div></div>
+  </div>
+  <div class="score-bar">
+    <div class="name"><span>产业趋势匹配</span><span class="right">15/25</span></div>
+    <div class="track"><div class="fill" style="width:60%;background:var(--warn)"></div></div>
+  </div>
+  <div class="score-bar">
+    <div class="name"><span>业绩弹性</span><span class="right">10/20</span></div>
+    <div class="track"><div class="fill" style="width:50%;background:var(--warn)"></div></div>
+  </div>
+  <div class="score-bar">
+    <div class="name"><span>估值水平</span><span class="right">3/15</span></div>
+    <div class="track"><div class="fill" style="width:20%;background:var(--danger)"></div></div>
+  </div>
+  <div class="score-bar">
+    <div class="name"><span>治理与ESG</span><span class="right">3/10</span></div>
+    <div class="track"><div class="fill" style="width:30%;background:var(--danger)"></div></div>
+  </div>
+</div>
+
+<div class="card" id="scenario">
+  <h2>🔮 2026年情景分析</h2>
+  <table>
+    <tr><th>情景</th><th>营收(亿)</th><th>净利润(亿)</th><th>EPS</th><th>目标价</th></tr>
+    <tr><td class="tag tag-danger">悲观</td><td>18 (-14%)</td><td>0.5</td><td>0.01</td><td class="tag tag-danger">¥1.50</td></tr>
+    <tr><td class="tag tag-warn">基准</td><td>22 (+5%)</td><td>2.0</td><td>0.05</td><td>¥2.00</td></tr>
+    <tr><td class="tag tag-green">乐观</td><td>28 (+33%)</td><td>4.0</td><td>0.10</td><td class="tag tag-green">¥3.00</td></tr>
+  </table>
+  <p style="font-size:11px;color:var(--text-light);margin-top:8px;">⚠️ 前提：公司持续经营。若控股股东破产波及上市公司，以上情景均失效。</p>
+</div>
+
+<div class="card" id="risk">
+  <h2>⚠️ 风险清单</h2>
+  <div class="risk-list">
+    <div class="risk-item high">
+      <div class="risk-level">🔴</div>
+      <div class="risk-content">
+        <strong>控股股东破产清算 — 已触发</strong>
+        <span>广西正和被债权人申请破产清算（2026年5月7日公告），可能波及上市公司控制权</span>
+      </div>
+    </div>
+    <div class="risk-item high">
+      <div class="risk-level">🔴</div>
+      <div class="risk-content">
+        <strong>审计保留意见 — 已触发</strong>
+        <span>大华会计所对2025年报出具保留意见，持续经营能力存在不确定性</span>
+      </div>
+    </div>
+    <div class="risk-item high">
+      <div class="risk-level">🔴</div>
+      <div class="risk-content">
+        <strong>业绩持续暴跌 — 已触发</strong>
+        <span>2025年扣非净利润仅0.86亿（-72.28%），收入3连降至21.05亿</span>
+      </div>
+    </div>
+    <div class="risk-item high">
+      <div class="risk-level">🔴</div>
+      <div class="risk-content">
+        <strong>股价崩盘式下跌 — 已触发</strong>
+        <span>2026年4-5月连续12个交易日一字跌停，虽出现地天板但极不稳定</span>
+      </div>
+    </div>
+    <div class="risk-item mid">
+      <div class="risk-level">🟡</div>
+      <div class="risk-content">
+        <strong>证监局责令改正 — 已触发</strong>
+        <span>海南证监局对公司采取责令改正措施，涉及信息披露等问题</span>
+      </div>
+    </div>
+    <div class="risk-item mid">
+      <div class="risk-level">🟡</div>
+      <div class="risk-content">
+        <strong>股东股权司法拍卖 — 已触发</strong>
+        <span>5%以上股东所持股份被司法拍卖，控制权存在不确定性</span>
+      </div>
+    </div>
+    <div class="risk-item mid">
+      <div class="risk-level">🟡</div>
+      <div class="risk-content">
+        <strong>退市风险 — 持续关注</strong>
+        <span>若持续亏损或审计非标无法解决，可能触发退市条件</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="timeline">
+  <h2>📅 重大事件时间线</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">2022-04-26</div>
+      <div class="timeline-text">变更为"ST洲际"，实施其他风险警示</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2023-04-06</div>
+      <div class="timeline-text">公司被申请破产审查（后解决）</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2026-04-28</div>
+      <div class="timeline-text">2025年报发布：净利-70.41%，审计保留意见 🔴</div>
+    </div>
+    <div class="timeline-item good">
+      <div class="timeline-date">2026-04-30</div>
+      <div class="timeline-text">2026Q1报发布：收入+26%，利润+160% 🟢</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2026-05-07</div>
+      <div class="timeline-text">控股股东广西正和被申请破产清算 🔴</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2026-05-08 → 05-19</div>
+      <div class="timeline-text">连续12个交易日一字跌停 🔴</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2026-05-20</div>
+      <div class="timeline-text">上演"地天板"，从跌停到涨停 🟡</div>
+    </div>
+    <div class="timeline-item good">
+      <div class="timeline-date">2026-05-27 → 05-29</div>
+      <div class="timeline-text">3日涨幅13.58%，投机资金博弈 🟡</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="compare">
+  <h2>🏢 同行业对标</h2>
+  <table>
+    <tr><th>公司</th><th>市值(亿)</th><th>PE(TTM)</th><th>PB</th><th>ROE</th><th>毛利率</th></tr>
+    <tr style="background:rgba(220,38,38,.08)"><td><strong>ST洲际</strong></td><td>115</td><td class="tag tag-danger">~79x</td><td>1.26x</td><td>1.67%</td><td>54.8%</td></tr>
+    <tr><td>中国海油</td><td>~14000</td><td>~8x</td><td>1.5x</td><td>~19%</td><td>~50%</td></tr>
+    <tr><td>中国石油</td><td>~18000</td><td>~10x</td><td>1.0x</td><td>~10%</td><td>~20%</td></tr>
+    <tr><td>广汇能源</td><td>~500</td><td>~10x</td><td>1.5x</td><td>~15%</td><td>~30%</td></tr>
+    <tr><td>新潮能源</td><td>~180</td><td>~12x</td><td>0.9x</td><td>~8%</td><td>~45%</td></tr>
+  </table>
+  <p style="font-size:12px;color:var(--text-light);margin-top:8px;">PE 79x远超同行8-12x，主因利润大幅下滑。毛利率55%虽高于同行，但ST风险折价应远大于此。</p>
+</div>
+
+<div class="card" id="news">
+  <h2>📰 近期关键新闻</h2>
+  <div class="news-item">
+    <div class="news-date">2026-05-29</div>
+    <div class="news-title">ST洲际龙虎榜：3日涨幅13.58%，触发异常波动公告</div>
+  </div>
+  <div class="news-item">
+    <div class="news-date">2026-05-20</div>
+    <div class="news-title">连续12个跌停后上演"地天板"：从跌停到涨停</div>
+  </div>
+  <div class="news-item">
+    <div class="news-date">2026-05-08</div>
+    <div class="news-title">🔴 控股股东广西正和被债权人申请破产清算</div>
+  </div>
+  <div class="news-item">
+    <div class="news-date">2026-04-30</div>
+    <div class="news-title">2026Q1：收入6.90亿(+26%)，净利润1.11亿(+160%)</div>
+  </div>
+  <div class="news-item">
+    <div class="news-date">2026-04-28</div>
+    <div class="news-title">2025年报：净利润1.44亿(-70.41%)，审计保留意见</div>
+  </div>
+</div>
+
+<div class="card" id="strategy">
+  <h2>🎯 投资策略总结</h2>
+  <table>
+    <tr><th>周期</th><th>建议</th><th>理由</th></tr>
+    <tr><td>短期</td><td class="tag tag-danger">🔴 强烈规避</td><td>12跌停后地天板，纯投机博弈，风险极高</td></tr>
+    <tr><td>中期</td><td class="tag tag-danger">🔴 规避</td><td>控股股东破产走向不明，审计非标未解决</td></tr>
+    <tr><td>长期</td><td class="tag tag-warn">⚠️ 观望</td><td>需等破产影响明确、ST摘帽条件满足、业绩持续改善</td></tr>
+  </table>
+</div>
+
+<div class="card" id="tracking">
+  <h2>📋 跟踪清单</h2>
+  <table>
+    <tr><th>监控指标</th><th>重要性</th><th>频率</th></tr>
+    <tr><td>控股股东破产清算进展</td><td class="tag tag-danger">极高</td><td>实时</td></tr>
+    <tr><td>2026年报审计意见</td><td class="tag tag-danger">极高</td><td>年报</td></tr>
+    <tr><td>国际油价走势（布伦特）</td><td>高</td><td>每日</td></tr>
+    <tr><td>季度营收和利润趋势</td><td>高</td><td>季度</td></tr>
+    <tr><td>海南证监局整改进展</td><td>中</td><td>不定期</td></tr>
+    <tr><td>股东股份司法拍卖</td><td>中</td><td>不定期</td></tr>
+  </table>
+</div>
+
+<div class="disclaimer">
+  ⚠️ <strong>免责声明</strong>：本报告仅供学习研究参考，不构成任何投资建议。<br>
+  ST洲际属于高风险ST股票，存在控股股东破产、审计非标、退市等极端风险。<br>
+  <strong>强烈不建议</strong>普通投资者参与此类高风险标的。<br>
+  股市有风险，投资需谨慎。使用本工具产生的任何投资决策及其后果，均由使用者自行承担。
+</div>
+
+</div>
+
+<script>
+function toggleTheme() {
+  var b = document.body;
+  b.setAttribute('data-theme', b.getAttribute('data-theme')==='dark'?'light':'dark');
+  if (window.financeChart) financeChart.resize();
+}
+
+(function(){
+var chart = echarts.init(document.getElementById('financeChartEl'));
+var quarters = ['2023H1','2023Q3','2023','2024Q1','2024H1','2024Q3','2024','2025Q1','2025H1','2025Q3','2025','2026Q1'];
+var revenue = [12.68,20.44,27.26,6.37,13.30,19.20,25.48,5.47,10.56,15.37,21.05,6.90];
+var profit = [-0.1574,0.5921,12.70,0.9687,1.09,1.56,4.88,0.4256,0.4976,0.8308,1.44,1.11];
+var deduct = [0.5226,1.53,2.19,0.9618,1.18,1.72,3.11,0.4265,0.5022,0.9697,0.8633,1.12];
+var grossMargin = [57.51,63.03,61.79,58.43,58.33,58.66,56.18,57.30,56.96,56.44,54.78,64.84];
+
+var option = {
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['营业总收入(亿)','净利润(亿)','扣非净利润(亿)','毛利率(%)'], top: 0, textStyle: {color:'#9ca3af'} },
+  grid: { left: '6%', right: '6%', bottom: '10%', top: '14%', containLabel: true },
+  xAxis: { type: 'category', data: quarters, axisLabel: { color: '#9ca3af', fontSize: 10, rotate: 30 },
+    axisLine: { lineStyle: { color: '#2c313a' } } },
+  yAxis: [
+    { type: 'value', name: '金额(亿)', nameTextStyle: {color:'#9ca3af'}, axisLabel: {color:'#9ca3af'},
+      splitLine: { lineStyle: { color: '#2c313a' } } },
+    { type: 'value', name: '%', nameTextStyle: {color:'#9ca3af'}, axisLabel: {color:'#9ca3af'},
+      splitLine: { show: false } }
+  ],
+  series: [
+    { name: '营业总收入(亿)', type: 'bar', data: revenue, itemStyle: { color: '#3b82f6', borderRadius: [4,4,0,0] }, barWidth: '40%' },
+    { name: '净利润(亿)', type: 'line', data: profit, lineStyle: { color: '#10b981', width: 2 }, symbol: 'circle', symbolSize: 6,
+      itemStyle: { color: '#10b981' } },
+    { name: '扣非净利润(亿)', type: 'line', data: deduct, lineStyle: { color: '#f59e0b', width: 2, type: 'dashed' },
+      symbol: 'diamond', symbolSize: 5, itemStyle: { color: '#f59e0b' } },
+    { name: '毛利率(%)', type: 'line', yAxisIndex: 1, data: grossMargin, lineStyle: { color: '#ef4444', width: 2 },
+      symbol: 'triangle', symbolSize: 7, itemStyle: { color: '#ef4444' } }
+  ]
+};
+chart.setOption(option);
+window.financeChart = chart;
+window.addEventListener('resize', function(){ chart.resize(); });
+})();
+</script>
+</body>
+</html>
